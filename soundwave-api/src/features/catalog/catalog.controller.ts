@@ -44,7 +44,7 @@ export const listTracks: RequestHandler = async (request, response) => {
   const [tracks, total] = await Promise.all([
     TrackModel.find(filter)
       .select(
-        "title artistIds albumId durationSeconds explicit genre audioUrl artworkUrl previewUrl createdAt updatedAt",
+        "title artistIds albumId trackNumber durationSeconds explicit genre audioUrl artworkUrl previewUrl createdAt updatedAt",
       )
       .populate({ path: "artistIds", select: "name imageUrl" })
       .populate({ path: "albumId", select: "title artworkUrl releaseDate" })

@@ -25,6 +25,12 @@ export const createPlaylistSchema = z
   })
   .strict();
 
+export const generateMoodPlaylistSchema = z
+  .object({
+    prompt: z.string().trim().min(1).max(1000),
+  })
+  .strict();
+
 export const updatePlaylistSchema = z
   .object({
     name: playlistFields.name.optional(),

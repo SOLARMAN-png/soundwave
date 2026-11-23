@@ -33,6 +33,35 @@ export function createUploadSignature(resourceType: MediaResource) {
   };
 }
 
+export async function uploadImage(buffer: Buffer) {
+  const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
+  cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret });
+
+  return new Promise<string>((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        {
+          resource_type: "image",
+          folder: "soundwave/covers",
+          public_id: randomUUID(),
+          overwrite: false,
+        },
+        (error, result) => {
+          if (error) {
+            reject(error);
+            return;
+          }
+          if (!result?.secure_url) {
+            reject(new Error("Cloudinary did not return an image URL"));
+            return;
+          }
+          resolve(result.secure_url);
+        },
+      )
+      .end(buffer);
+  });
+}
+
 export async function deleteMedia(publicId: string, resourceType: MediaResource) {
   const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
   cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret });

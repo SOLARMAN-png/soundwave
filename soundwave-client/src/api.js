@@ -210,6 +210,23 @@ export function createPlaylist(playlist) {
   });
 }
 
+export function generateMoodPlaylist(prompt) {
+  return apiRequest("/api/playlists/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt }),
+  });
+}
+
+export function uploadPlaylistCover(file) {
+  const body = new FormData();
+  body.append("cover", file);
+  return apiRequest("/api/playlists/cover", {
+    method: "POST",
+    body,
+  });
+}
+
 export function updatePlaylist(playlistId, changes) {
   return apiRequest(`/api/playlists/${encodeURIComponent(playlistId)}`, {
     method: "PATCH",

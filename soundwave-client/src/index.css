@@ -2392,6 +2392,38 @@ textarea:focus-visible {
   color: #dbe5f7
 }
 
+.create-art__input {
+  display: none
+}
+
+.create-art__button {
+  display: grid;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer
+}
+
+.create-art__button:focus-visible {
+  outline: 2px solid #d3a6ff;
+  outline-offset: 3px
+}
+
+.create-art__button:disabled {
+  cursor: wait;
+  opacity: .7
+}
+
+.create-art__button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
 .privacy-field {
   display: flex;
   flex-direction: column;
@@ -3017,6 +3049,199 @@ textarea:focus-visible {
   .section-heading h2 {
     font-size: 15px
   }
+}
+
+.player-page {
+  position: relative
+}
+
+.playback-queue {
+  position: absolute;
+  z-index: 20;
+  top: 72px;
+  right: 12px;
+  bottom: 86px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(151, 122, 200, .3);
+  border-radius: 17px;
+  background: rgba(10, 17, 29, .98);
+  box-shadow: 0 18px 50px #0009;
+  backdrop-filter: blur(20px)
+}
+
+.playback-queue__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--line)
+}
+
+.playback-queue__header h2 {
+  margin: 0 0 4px;
+  font-size: 15px
+}
+
+.playback-queue__header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px
+}
+
+.playback-queue__list {
+  min-height: 0;
+  flex: 1;
+  padding-top: 5px;
+  overflow-y: auto;
+  scrollbar-color: #394763 transparent;
+  scrollbar-width: thin
+}
+
+.playback-queue__row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 55px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(130, 159, 205, .08)
+}
+
+.playback-queue__row.is-played {
+  opacity: .48
+}
+
+.playback-queue__row.is-current {
+  border-color: rgba(190, 130, 255, .2);
+  background: rgba(151, 77, 255, .08)
+}
+
+.playback-queue__track {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  background: transparent;
+  cursor: pointer
+}
+
+.playback-queue__track img,
+.playback-queue__catalog-row img {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #17243a
+}
+
+.playback-queue__track > span,
+.playback-queue__catalog-row > span {
+  display: grid;
+  min-width: 0;
+  gap: 4px
+}
+
+.playback-queue__track strong,
+.playback-queue__catalog-row strong {
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.playback-queue__track small,
+.playback-queue__catalog-row small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.playback-queue__now {
+  padding: 4px 6px;
+  border-radius: 5px;
+  color: #d3a6ff;
+  background: rgba(155, 77, 255, .14);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .5px
+}
+
+.playback-queue__actions {
+  display: flex;
+  align-items: center;
+  gap: 0
+}
+
+.playback-queue__actions .icon-button {
+  width: 25px;
+  height: 30px;
+  color: #a6b5ca
+}
+
+.playback-queue__actions .icon-button:disabled {
+  opacity: .28;
+  cursor: default
+}
+
+.playback-queue__actions .icon-button:hover:not(:disabled) {
+  color: #fff
+}
+
+.playback-queue__add {
+  padding-top: 9px;
+  border-top: 1px solid var(--line)
+}
+
+.playback-queue__add-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 2px;
+  border: 0;
+  color: #d3a6ff;
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600
+}
+
+.playback-queue__catalog {
+  max-height: 150px;
+  overflow-y: auto
+}
+
+.playback-queue__catalog-row {
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 4px 0
+}
+
+.playback-queue__catalog-row img {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px
+}
+
+.playback-queue__empty {
+  padding: 12px 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 9px
 }
 
 @media(prefers-reduced-motion:reduce) {

@@ -49,7 +49,24 @@ export default function AlbumPage({ onNavigate, onPlay }) {
           </div>
           <div className="album-track-list">
             {album.tracks.length ? album.tracks.map((item, index) => (
-              <TrackRow key={item._id} track={item} index={item.trackNumber ?? index + 1} onPlay={onPlay} />
+              <TrackRow
+                key={item._id}
+                track={item}
+                index={item.trackNumber ?? index + 1}
+                onPlay={(selectedTrack) => {
+                  const orderedTracks = [...album.tracks].sort((first, second) =>
+                    (first.trackNumber ?? 0) - (second.trackNumber ?? 0),
+                  );
+                  const selectedIndex = orderedTracks.findIndex((candidate) => candidate._id === selectedTrack._id);
+                  onPlay(selectedTrack, {
+                    queue: orderedTracks.slice(Math.max(selectedIndex, 0)),
+                    queueName: album.title,
+                    context: "album",
+                    returnPage: "Album",
+                    returnItem: album,
+                  });
+                }}
+              />
             )) : <p className="empty-state">This album has no published tracks yet.</p>}
           </div>
         </>

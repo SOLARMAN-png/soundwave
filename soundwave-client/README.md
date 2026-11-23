@@ -26,6 +26,10 @@ The app uses React Router with browser-history URLs. The page routes are:
 
 The root path redirects to `/home`. The shared app layout wraps the main routes, while Welcome is displayed without that layout. Playlist and artist selections are carried in navigation state, so their selected item is preserved when navigating within the app and using browser history; directly opening or refreshing those static paths displays the page's default item.
 
+## Playback queue
+
+Playback keeps the source context: album selections continue through that album's remaining tracks in album order, playlist selections continue through the remaining playlist, and Search selections build an artist-only queue with same-album tracks first. General playback uses the available catalog context. The Now Playing queue can play, reorder, remove, and add tracks; album and artist queues keep additions within their context. Shuffle avoids replaying queued tracks until the queue is exhausted, and Repeat cycles through repeat-one, repeat-queue, and off.
+
 Vite's development and preview servers serve the app entry point for these paths. When deploying to another static host, configure a fallback/rewrite to `index.html` so direct visits and refreshes on app routes work.
 
 ## React Compiler

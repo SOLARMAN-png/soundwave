@@ -196,7 +196,7 @@ export default function Analytics({ onNavigate, onPlay }) {
         setActionError("This album has no playable tracks.");
         return;
       }
-      onPlay(album.tracks[0], { queue: album.tracks, queueName: album.title, returnPage: "Analytics" });
+      onPlay(album.tracks[0], { queue: album.tracks, queueName: album.title, context: "album", returnPage: "Analytics" });
     } catch (requestError) {
       setActionError(`Could not play this album: ${requestError.message}`);
     }

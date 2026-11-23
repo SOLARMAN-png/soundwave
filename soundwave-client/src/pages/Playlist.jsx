@@ -151,6 +151,7 @@ export default function Playlist({ onNavigate, onPlay }) {
 					onClick={() => onPlay(queue[0], {
 						queue,
 						queueName: playlist.name,
+						context: "playlist",
 						returnPage: "Playlist",
 						returnItem: playlist,
 					})}
@@ -199,6 +200,7 @@ export default function Playlist({ onNavigate, onPlay }) {
 						onPlay={(selectedTrack) => onPlay(selectedTrack, {
 							queue,
 							queueName: playlist.name,
+							context: "playlist",
 							returnPage: "Playlist",
 							returnItem: playlist,
 						})}

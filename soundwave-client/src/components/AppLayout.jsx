@@ -13,6 +13,8 @@ export default function AppLayout({
     playRequest,
     onPlaybackStart,
     onPlaybackProgress,
+    repeatMode,
+    onRepeatModeChange,
     onTrackEnded,
 }) {
     const audioRef = useRef(null);
@@ -22,7 +24,6 @@ export default function AppLayout({
     const previousAudioTimeRef = useRef(null);
     const [playing, setPlaying] = useState(false);
     const [activeAudioSource, setActiveAudioSource] = useState("");
-    const [repeating, setRepeating] = useState(false);
     const [playbackProgress, setPlaybackProgress] = useState({
         key: "",
         currentTime: 0,
@@ -149,8 +150,9 @@ export default function AppLayout({
         historyError,
         togglePlayback,
         seekTo,
-        repeating,
-        setRepeating,
+        repeating: repeatMode === "one",
+        repeatMode,
+        setRepeatMode: onRepeatModeChange,
     };
 
     useEffect(() => {
@@ -166,7 +168,7 @@ export default function AppLayout({
                     className="persistent-audio"
                     ref={audioRef}
                     preload="metadata"
-                    loop={repeating}
+                    loop={repeatMode === "one"}
                     onPlay={handleAudioPlay}
                     onTimeUpdate={(event) => {
                         const audio = event.currentTarget;

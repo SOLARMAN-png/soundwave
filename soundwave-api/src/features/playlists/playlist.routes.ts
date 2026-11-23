@@ -4,15 +4,20 @@ import {
   addTrackToPlaylist,
   createPlaylist,
   deletePlaylist,
+  generateMoodPlaylist,
   getPlaylist,
   listPlaylists,
   removeTrackFromPlaylist,
   reorderPlaylistTracks,
+  uploadPlaylistCover,
   updatePlaylist,
 } from "./playlist.controller.js";
+import { playlistCoverUpload } from "./playlist.upload.js";
 
 const playlistRouter = Router();
 
+playlistRouter.post("/cover", requireAuth, playlistCoverUpload, uploadPlaylistCover);
+playlistRouter.post("/generate", requireAuth, generateMoodPlaylist);
 playlistRouter.post("/", requireAuth, createPlaylist);
 playlistRouter.get("/", requireAuth, listPlaylists);
 playlistRouter.get("/:id", optionalAuth, getPlaylist);

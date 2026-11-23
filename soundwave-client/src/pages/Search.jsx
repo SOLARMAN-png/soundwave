@@ -36,6 +36,28 @@ export default function Search({ onPlay }) {
 				.includes(term),
 		);
 	}, [query, songs]);
+	const playFromSearch = (selectedTrack) => {
+		const selectedArtistIds = new Set((selectedTrack.artistIds || []).map((artist) => String(artist._id || artist)));
+		const artistTracks = songs.filter((song) => {
+			if (selectedArtistIds.size) {
+				return song.artistIds?.some((artist) => selectedArtistIds.has(String(artist._id || artist)));
+			}
+			return song.artist?.toLowerCase() === selectedTrack.artist?.toLowerCase();
+		});
+		const sameAlbum = artistTracks
+			.filter((song) => selectedTrack.albumId?._id && song.albumId?._id === selectedTrack.albumId._id && song._id !== selectedTrack._id)
+			.sort((first, second) => (first.trackNumber ?? 0) - (second.trackNumber ?? 0));
+		const selectedAlbumId = selectedTrack.albumId?._id;
+		const otherArtistTracks = artistTracks.filter((song) => (
+			song._id !== selectedTrack._id && (!selectedAlbumId || song.albumId?._id !== selectedAlbumId)
+		));
+		onPlay(selectedTrack, {
+			queue: [selectedTrack, ...sameAlbum, ...otherArtistTracks],
+			queueName: `${selectedTrack.artist || "Artist"} radio`,
+			context: "search",
+			returnPage: "Search",
+		});
+	};
 
 	return (
 		<div className="page">
@@ -45,7 +67,7 @@ export default function Search({ onPlay }) {
 			<h2 className="subheading">{query ? "Search results" : "Published songs"}</h2>
 			{loading && <p className="empty-state">Loading the catalog...</p>}
 			{!loading && error && <p className="empty-state">Catalog unavailable: {error}</p>}
-			{!loading && !error && results.map((song) => <TrackRow key={song._id} track={song} onPlay={onPlay} />)}
+			{!loading && !error && results.map((song) => <TrackRow key={song._id} track={song} onPlay={playFromSearch} />)}
 			{!loading && !error && !results.length && <p className="empty-state">{songs.length ? "No matches found. Try another search." : "No published songs yet."}</p>}
 		</div>
 	);

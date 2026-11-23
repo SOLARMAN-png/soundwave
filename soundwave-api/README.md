@@ -62,6 +62,7 @@ All playlist endpoints require a signed-in user. Users can list and modify only 
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| `POST` | `/api/playlists/generate` | Generate a private playlist from `{ "prompt": "..." }` using the published playable catalog |
 | `POST` | `/api/playlists` | Create an owned playlist |
 | `GET` | `/api/playlists?page=1&limit=20` | List the current user's playlists |
 | `GET` | `/api/playlists/:id` | Retrieve playlist details and ordered tracks |
@@ -70,7 +71,7 @@ All playlist endpoints require a signed-in user. Users can list and modify only 
 | `PATCH` | `/api/playlists/:id/tracks/order` | Reorder all tracks by sending the complete ordered `trackIds` array |
 | `DELETE` | `/api/playlists/:id/tracks/:trackId` | Remove a track |
 
-Track insertion, removal, and reordering use MongoDB transactions to keep track positions consistent. The MongoDB deployment must support transactions (MongoDB Atlas does). Playlist track positions are zero-based and unique within each playlist.
+Mood-generated playlists include up to 15 playable published tracks by default; count requests such as “top four” are honored (up to 50). Recognized artist requests restrict results to that artist, and generation returns an error rather than unrelated songs if the artist is not in the catalog. Prompts asking for a user's most-listened or most-played tracks are ranked using that user's all-time analytics, with requested genres and artists applied as filters. Playlists are private by default, saved with their prompt and inferred mood, and include generated mood-colored vector cover art. Generation uses the local catalog and does not send prompts to an external AI provider. Track insertion, removal, reordering, and playlist generation use MongoDB transactions to keep playlist data consistent. The MongoDB deployment must support transactions (MongoDB Atlas does). Playlist track positions are zero-based and unique within each playlist.
 
 ## Library
 
