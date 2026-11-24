@@ -34,12 +34,35 @@ function pageInfo(page: number, limit: number, total: number) {
   };
 }
 
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function findMatchingArtistIds(query: RegExp) {
+  const artists = await ArtistModel.find({ name: query }).select("_id").lean().exec();
+  return artists.map(({ _id }) => _id);
+}
+
+async function findMatchingAlbumIds(query: RegExp) {
+  const albums = await AlbumModel.find({ title: query }).select("_id").lean().exec();
+  return albums.map(({ _id }) => _id);
+}
+
 export const listTracks: RequestHandler = async (request, response) => {
   const query = parseListQuery(request.query, response);
   if (!query) return;
 
-  const filter = query.q
-    ? { published: { $ne: false }, $text: { $search: query.q } }
+  const matchingText = query.q ? new RegExp(escapeRegex(query.q), "i") : null;
+  const filter = matchingText
+    ? {
+        published: { $ne: false },
+        $or: [
+          { title: matchingText },
+          { genre: matchingText },
+          { artistIds: { $in: await findMatchingArtistIds(matchingText) } },
+          { albumId: { $in: await findMatchingAlbumIds(matchingText) } },
+        ],
+      }
     : { published: { $ne: false } };
   const [tracks, total] = await Promise.all([
     TrackModel.find(filter)
@@ -48,7 +71,7 @@ export const listTracks: RequestHandler = async (request, response) => {
       )
       .populate({ path: "artistIds", select: "name imageUrl" })
       .populate({ path: "albumId", select: "title artworkUrl releaseDate" })
-      .sort(query.q ? { score: { $meta: "textScore" } } : { createdAt: -1 })
+      .sort(query.q ? { title: 1, _id: 1 } : { createdAt: -1 })
       .skip((query.page - 1) * query.limit)
       .limit(query.limit)
       .lean()
@@ -164,11 +187,11 @@ export const listArtists: RequestHandler = async (request, response) => {
   const query = parseListQuery(request.query, response);
   if (!query) return;
 
-  const filter = query.q ? { $text: { $search: query.q } } : {};
+  const filter = query.q ? { name: new RegExp(escapeRegex(query.q), "i") } : {};
   const [artists, total] = await Promise.all([
     ArtistModel.find(filter)
       .select("name bio imageUrl createdAt updatedAt")
-      .sort(query.q ? { score: { $meta: "textScore" } } : { name: 1 })
+      .sort({ name: 1, _id: 1 })
       .skip((query.page - 1) * query.limit)
       .limit(query.limit)
       .lean()
@@ -203,13 +226,21 @@ export const listAlbums: RequestHandler = async (request, response) => {
   const query = parseListQuery(request.query, response);
   if (!query) return;
 
-  const filter = query.q ? { $text: { $search: query.q } } : {};
+  const matchingText = query.q ? new RegExp(escapeRegex(query.q), "i") : null;
+  const filter = matchingText
+    ? {
+        $or: [
+          { title: matchingText },
+          { artistIds: { $in: await findMatchingArtistIds(matchingText) } },
+        ],
+      }
+    : {};
   const [albums, total] = await Promise.all([
     AlbumModel.find(filter)
       .select("title artistIds releaseDate artworkUrl createdAt updatedAt")
       .populate({ path: "artistIds", select: "name imageUrl" })
       .sort(query.q
-        ? { score: { $meta: "textScore" } }
+        ? { title: 1, _id: 1 }
         : query.sort === "recent"
           ? { createdAt: -1 }
           : { releaseDate: -1, title: 1 })

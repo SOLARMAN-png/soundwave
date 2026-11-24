@@ -116,22 +116,22 @@ export function getPublishedGenres() {
   return apiRequest("/api/genres");
 }
 
-export function getArtists({ query = "", limit = 50 } = {}) {
-  const params = new URLSearchParams({ limit: String(limit) });
+export function getArtists({ query = "", limit = 50, page = 1 } = {}) {
+  const params = new URLSearchParams({ limit: String(limit), page: String(page) });
   if (query.trim()) params.set("q", query.trim());
   return apiRequest(`/api/artists?${params}`);
 }
 
-export async function getPublishedTracks({ query = "", limit = 20 } = {}) {
-  const params = new URLSearchParams({ limit: String(limit) });
+export async function getPublishedTracks({ query = "", limit = 20, page = 1 } = {}) {
+  const params = new URLSearchParams({ limit: String(limit), page: String(page) });
   if (query.trim()) params.set("q", query.trim());
 
   const result = await apiRequest(`/api/tracks?${params}`);
   return result.map(formatTrack);
 }
 
-export async function getPublishedAlbums({ query = "", limit = 20 } = {}) {
-  const params = new URLSearchParams({ limit: String(limit), sort: "recent" });
+export async function getPublishedAlbums({ query = "", limit = 20, sort = "recent", page = 1 } = {}) {
+  const params = new URLSearchParams({ limit: String(limit), sort, page: String(page) });
   if (query.trim()) params.set("q", query.trim());
 
   const result = await apiRequest(`/api/albums?${params}`);

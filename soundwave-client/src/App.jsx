@@ -4,6 +4,7 @@ import AppLayout from "./components/AppLayout";
 import Welcome from "./pages/Welcome";
 import Home from "./pages/Home";
 import AlbumPage from "./pages/AlbumPage";
+import Albums from "./pages/Albums";
 import Search from "./pages/Search";
 import Playlist from "./pages/Playlist";
 import Artist from "./pages/Artist";
@@ -28,6 +29,7 @@ const pagePaths = {
   Artist: "/artist",
   Player: "/player",
   Library: "/library",
+  Albums: "/albums",
   Analytics: "/analytics",
   CreatePlaylist: "/create-playlist",
   AIPlaylistGenerator: "/ai-playlist-generator",
@@ -48,7 +50,9 @@ export default function App() {
   const routerNavigate = useNavigate();
   const activePage = location.pathname.startsWith("/playlists/")
     ? "Playlist"
-    : pagesByPath[location.pathname] || "Home";
+    : location.pathname.startsWith("/albums/")
+      ? "Album"
+      : pagesByPath[location.pathname] || "Home";
   const item = location.state?.item ?? null;
 
   useEffect(() => {
@@ -138,13 +142,18 @@ export default function App() {
     }
     routerNavigate(pagePaths.Player);
   };
-
   const play = (selected, options = {}) => {
-    const sourceTracks = options.queue?.length ? options.queue : availableTracks;
-    const selectedSourceIndex = sourceTracks.findIndex((queuedTrack) => sameTrack(queuedTrack, selected));
+    const isAlbumQueue = options.context === "album";
+    const sourceTracks = isAlbumQueue
+      ? (options.queue?.length ? options.queue : [selected])
+      : options.queue?.length ? options.queue : availableTracks;
+    const albumTracks = isAlbumQueue && selected?.albumId
+      ? sourceTracks.filter((queuedTrack) => sameRelatedId(queuedTrack.albumId, selected.albumId))
+      : sourceTracks;
+    const selectedSourceIndex = albumTracks.findIndex((queuedTrack) => sameTrack(queuedTrack, selected));
     const orderedTracks = selectedSourceIndex >= 0
-      ? [selected, ...sourceTracks.slice(selectedSourceIndex + 1)]
-      : [selected, ...sourceTracks];
+      ? [selected, ...albumTracks.slice(selectedSourceIndex + 1)]
+      : [selected, ...albumTracks];
     const tracks = orderedTracks
       .filter((queuedTrack, index, list) => list.findIndex((candidate) => sameTrack(candidate, queuedTrack)) === index);
     const queueIndex = 0;
@@ -329,8 +338,9 @@ export default function App() {
       >
         <Route path="/" element={<Navigate to={pagePaths.Home} replace />} />
         <Route path={pagePaths.Home} element={<Home onNavigate={navigate} onPlay={play} />} />
+        <Route path={pagePaths.Albums} element={<Albums onNavigate={navigate} />} />
         <Route path="/albums/:id" element={<AlbumPage onNavigate={navigate} onPlay={play} />} />
-        <Route path={pagePaths.Search} element={<Search onPlay={play} />} />
+        <Route path={pagePaths.Search} element={<Search onPlay={play} onNavigate={navigate} />} />
         <Route path="/playlists/:id" element={<Playlist item={item} onNavigate={navigate} onPlay={play} />} />
         <Route path={pagePaths.Artist} element={<Artist item={item} onNavigate={navigate} onPlay={play} />} />
         <Route path={pagePaths.Player} element={<Player track={currentTrack} playRequest={playRequest} queueName={activeQueue?.name} queue={activeQueue?.tracks || []} queueIndex={activeQueue?.index ?? -1} playedQueueKeys={activeQueue?.playedTrackKeys || []} availableTracks={queueAddCandidates} shuffled={shuffled} onShuffleChange={() => setShuffled((current) => !current)} repeatMode={repeatMode} onRepeatModeChange={() => setRepeatMode((mode) => mode === "off" ? "one" : mode === "one" ? "all" : "off")} onPlayQueueTrack={playQueueTrack} onRemoveQueueTrack={removeQueueTrack} onMoveQueueTrack={moveQueueTrack} onAddQueueTrack={addQueueTrack} canGoPrevious={activeQueue ? activeQueue.historyPosition > 0 : historyIndex > 0} canGoNext={canGoNext} onPreviousTrack={playPrevious} onNextTrack={playNext} onNavigate={activeQueue?.returnPage ? () => navigate(activeQueue.returnPage, activeQueue.returnItem) : navigate} />} />

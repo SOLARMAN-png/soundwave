@@ -49,15 +49,12 @@ export default function Player({
 }) {
   const [likedTrackId, setLikedTrackId] = useState(null);
   const [likeBusy, setLikeBusy] = useState(false);
-  const [playbackError, setPlaybackError] = useState("");
   const [queueOpen, setQueueOpen] = useState(false);
   const [showAddTracks, setShowAddTracks] = useState(false);
   const {
     playing,
     currentTime,
     duration,
-    playbackError: audioError,
-    historyError,
     togglePlayback,
     seekTo,
   } = usePlayback();
@@ -72,12 +69,11 @@ export default function Player({
     getLikedTracks()
       .then((tracks) => {
         if (active) {
-          setPlaybackError("");
           setLikedTrackId(tracks.some((likedTrack) => likedTrack._id === track._id) ? track._id : null);
         }
       })
       .catch((error) => {
-        if (active) setPlaybackError(`Could not load liked songs: ${error.message}`);
+        if (active) console.error("Could not load liked songs:", error);
       });
 
     return () => {
@@ -91,17 +87,15 @@ export default function Player({
 
   async function toggleLiked() {
     if (!track?._id || likeBusy) {
-      setPlaybackError("This song cannot be added to your liked songs.");
       return;
     }
 
     setLikeBusy(true);
-    setPlaybackError("");
     try {
       await setTrackLiked(track._id, !liked);
       setLikedTrackId(liked ? null : track._id);
     } catch (error) {
-      setPlaybackError(`Could not update liked songs: ${error.message}`);
+      console.error("Could not update liked songs:", error);
     } finally {
       setLikeBusy(false);
     }
@@ -130,9 +124,6 @@ export default function Player({
         aria-label="Track progress"
       />
       <div className="time-labels"><span>{formatTime(currentTime)}</span><span>{formatTime(duration)}</span></div>
-      {audioError && <p className="admin-alert" role="alert">{audioError}</p>}
-      {playbackError && <p className="admin-alert" role="alert">{playbackError}</p>}
-      {historyError && <p className="admin-alert" role="alert">{historyError}</p>}
       <div className="player-controls">
         <button className={`icon-button ${shuffled ? "is-active" : ""}`} onClick={onShuffleChange} aria-label="Shuffle" aria-pressed={shuffled}><Shuffle /></button>
         <button className="icon-button" onClick={onPreviousTrack} disabled={!canGoPrevious} aria-label="Play previous song"><SkipBack /></button>
