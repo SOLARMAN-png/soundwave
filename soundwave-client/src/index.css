@@ -2707,6 +2707,50 @@ textarea:focus-visible {
   line-height: 1.6
 }
 
+.auth-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--text);
+  background: rgba(16, 26, 42, .88);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer
+}
+
+.auth-google:disabled {
+  cursor: wait;
+  opacity: .7
+}
+
+.auth-google__mark {
+  color: #4285f4;
+  font-size: 17px;
+  font-weight: 800
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--muted);
+  font-size: 10px
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+  content: ""
+}
+
 .auth-form {
   display: grid;
   gap: 16px
@@ -3266,6 +3310,376 @@ textarea:focus-visible {
   color: var(--muted);
   text-align: center;
   font-size: 9px
+}
+
+@media (min-width: 768px) {
+  body {
+    background:
+      radial-gradient(circle at 82% 10%, rgba(77, 83, 174, .12), transparent 28%),
+      radial-gradient(circle at 15% 85%, rgba(116, 54, 149, .08), transparent 24%),
+      var(--bg);
+  }
+
+  .app-shell {
+    width: calc(100% - 40px);
+    max-width: 1560px;
+    min-height: calc(100vh - 40px);
+    margin: 20px auto;
+    border: 1px solid rgba(130, 159, 205, .13);
+    border-radius: 20px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .48);
+  }
+
+  .app-content {
+    min-height: calc(100vh - 42px);
+    margin-left: 216px;
+  }
+
+  .page {
+    min-height: calc(100vh - 42px);
+    padding: 34px 42px 116px;
+  }
+
+  .bottom-nav {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 216px;
+    max-width: none;
+    min-height: 100%;
+    grid-template-columns: 1fr;
+    grid-auto-rows: 64px;
+    align-content: start;
+    gap: 6px;
+    padding: 92px 14px 24px;
+    transform: none;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 19px 0 0 19px;
+  }
+
+  .bottom-nav::before {
+    content: "SOUNDWAVE";
+    position: absolute;
+    top: 29px;
+    left: 25px;
+    color: #f7f9ff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+
+  .bottom-nav__item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 13px;
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: 10px;
+  }
+
+  .bottom-nav__item span {
+    font-size: 12px;
+  }
+
+  .bottom-nav__item.is-active {
+    color: #fff;
+    background: linear-gradient(90deg, rgba(93, 103, 201, .24), rgba(159, 67, 217, .12));
+  }
+
+  .mini-player {
+    bottom: 18px;
+    left: calc(216px + 22px);
+    width: calc(100% - 216px - 44px);
+    max-width: none;
+    min-height: 64px;
+    padding: 9px 12px;
+    transform: none;
+    border-radius: 12px;
+  }
+
+  .mini-player__track>img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .mini-player__details strong {
+    font-size: 12px;
+  }
+
+  .mini-player__details span {
+    font-size: 10px;
+  }
+
+  .page--home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+    gap: 24px 28px;
+    padding-top: 38px;
+  }
+
+  .home-greeting {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .home-greeting h1 {
+    font-size: 34px;
+  }
+
+  .page--home > .search-bar {
+    grid-column: 1 / -1;
+  }
+
+  .hero-banner {
+    grid-column: 1 / -1;
+    height: 220px;
+    margin: 0;
+  }
+
+  .hero-banner__copy {
+    left: 28px;
+  }
+
+  .hero-banner__copy strong {
+    font-size: 30px;
+  }
+
+  .hero-banner__copy small {
+    font-size: 12px;
+  }
+
+  .hero-banner__play {
+    right: 22px;
+    bottom: 22px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .page--home > .section-block {
+    margin: 0;
+  }
+
+  .page--home > .section-block:nth-of-type(1),
+  .page--home > .section-block:nth-of-type(2) {
+    min-width: 0;
+  }
+
+  .horizontal-cards,
+  .home-added-albums__list {
+    width: 100%;
+    padding: 0;
+  }
+
+  .music-card,
+  .home-added-album,
+  .music-card--recent {
+    flex: 0 0 145px;
+  }
+
+  .section-heading h2,
+  .subheading {
+    font-size: 18px;
+  }
+
+  .track-row {
+    min-height: 66px;
+  }
+
+  .track-row>img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .track-row__info strong,
+  .music-card__title,
+  .home-added-album strong {
+    font-size: 13px;
+  }
+
+  .track-row__info span,
+  .music-card__subtitle,
+  .home-added-album span {
+    font-size: 11px;
+  }
+
+  .vibe-promo {
+    grid-column: 1 / -1;
+  }
+
+  .page-header {
+    margin-bottom: 28px;
+  }
+
+  .page-header h1 {
+    font-size: 18px;
+  }
+
+  .albums-page__section,
+  .search-result-section {
+    margin-top: 28px;
+  }
+
+  .horizontal-cards .music-card {
+    flex-basis: 180px;
+  }
+
+  .search-result-section .published-tracks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .library-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 18px;
+  }
+
+  .library-ai-link {
+    grid-column: 1 / -1;
+  }
+
+  .playlist-hero {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: end;
+    text-align: left;
+  }
+
+  .playlist-hero>img,
+  .playlist-hero__placeholder {
+    grid-row: 1 / 7;
+    width: 220px;
+    margin: 0;
+  }
+
+  .playlist-hero p,
+  .playlist-hero h1,
+  .playlist-hero>span {
+    justify-content: flex-start;
+  }
+
+  .playlist-hero h1 {
+    font-size: 34px;
+  }
+
+  .playlist-actions,
+  .track-list,
+  .playlist-add-panel {
+    margin-left: 244px;
+  }
+
+  .artist-hero {
+    height: 390px;
+    margin-inline: -42px;
+  }
+
+  .artist-actions,
+  .artist-page .track-list {
+    margin-inline: 0;
+  }
+
+  .player-page {
+    display: grid;
+    grid-template-columns: minmax(300px, 430px) minmax(320px, 1fr);
+    grid-template-rows: auto minmax(300px, 430px) auto;
+    align-content: start;
+    column-gap: 54px;
+  }
+
+  .player-header {
+    grid-column: 1 / -1;
+  }
+
+  .player-artwork {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .player-track-heading,
+  .progress-slider,
+  .time-labels,
+  .player-controls,
+  .player-footer {
+    grid-column: 2;
+  }
+
+  .player-track-heading {
+    grid-row: 2;
+    align-self: end;
+    margin-bottom: 118px;
+  }
+
+  .progress-slider {
+    grid-row: 2;
+    align-self: end;
+    margin-bottom: 76px;
+  }
+
+  .time-labels {
+    grid-row: 2;
+    align-self: end;
+    margin-bottom: 54px;
+  }
+
+  .player-controls {
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .player-footer {
+    grid-row: 3;
+  }
+
+  .playback-queue {
+    top: 72px;
+    right: 42px;
+    bottom: 104px;
+    left: calc(216px + 42px);
+  }
+}
+
+@media (min-width: 1280px) {
+  .app-shell {
+    width: calc(100% - 64px);
+  }
+
+  .page {
+    padding-inline: 56px;
+  }
+
+  .page--home {
+    grid-template-columns: minmax(0, 1.25fr) minmax(380px, .75fr);
+  }
+
+  .hero-banner {
+    height: 250px;
+  }
+
+  .music-card,
+  .home-added-album,
+  .music-card--recent {
+    flex-basis: 170px;
+  }
+
+  .horizontal-cards .music-card {
+    flex-basis: 210px;
+  }
+
+  .search-result-section .published-tracks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .library-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .player-page {
+    grid-template-columns: minmax(360px, 500px) minmax(420px, 620px);
+    justify-content: center;
+  }
 }
 
 @media(prefers-reduced-motion:reduce) {

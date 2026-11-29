@@ -125,6 +125,58 @@ export async function registerUser(input: {
   return { user: toPublicUser(user), userId: user._id };
 }
 
+export async function authenticateGoogleUser(profile: {
+  email: string;
+  displayName: string;
+  avatarUrl?: string;
+}) {
+  const email = profile.email.toLowerCase();
+  let user = await UserModel.findOne({ email })
+    .select("_id email displayName username avatarUrl onboardingCompleted emailVerified status")
+    .exec();
+
+  if (user) {
+    if (user.status !== "active") return null;
+    if (user.emailVerified === false) {
+      user.emailVerified = true;
+      user.emailVerifiedAt = new Date();
+      await user.save();
+    }
+    return { user: toPublicUser(user), userId: user._id };
+  }
+
+  try {
+    user = await UserModel.create({
+      email,
+      displayName: profile.displayName,
+      ...(profile.avatarUrl ? { avatarUrl: profile.avatarUrl } : {}),
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      onboardingCompleted: false,
+    });
+  } catch (error: unknown) {
+    if (
+      typeof error !== "object" ||
+      error === null ||
+      !("code" in error) ||
+      error.code !== 11000
+    ) {
+      throw error;
+    }
+    user = await UserModel.findOne({ email })
+      .select("_id email displayName username avatarUrl onboardingCompleted emailVerified status")
+      .exec();
+    if (!user || user.status !== "active") return null;
+    if (user.emailVerified === false) {
+      user.emailVerified = true;
+      user.emailVerifiedAt = new Date();
+      await user.save();
+    }
+  }
+
+  return { user: toPublicUser(user), userId: user._id };
+}
+
 export async function registerUserForEmailVerification(input: {
   email: string;
   password: string;

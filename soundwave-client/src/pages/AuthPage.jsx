@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, AudioLines } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Button from "../components/Button";
-import { apiRequest, resendVerificationEmail } from "../api";
+import { API_BASE_URL, apiRequest, resendVerificationEmail } from "../api";
 
 const emptyForm = { displayName: "", username: "", email: "", password: "" };
 const validFields = new Set(["displayName", "username", "email", "password"]);
@@ -48,6 +48,11 @@ export default function AuthPage({ mode }) {
   const [verificationNotice, setVerificationNotice] = useState("");
   const [verificationEmail, setVerificationEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const googleAuthFailed = new URLSearchParams(location.search).get("google") === "failed";
+
+  function continueWithGoogle() {
+    window.location.assign(`${API_BASE_URL}/api/auth/google`);
+  }
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -153,12 +158,18 @@ export default function AuthPage({ mode }) {
         <p className="auth-kicker">{isSignup ? "YOUR SOUND, YOUR WAY" : "WELCOME BACK"}</p>
         <h1>{isSignup ? "Find your frequency." : "Pick up where you left off."}</h1>
         <p className="auth-intro">{isSignup ? "Create an account to shape a mix around you." : "Sign in to get back to your music."}</p>
+        {googleAuthFailed && <p className="auth-request-error" role="alert">Google sign-in could not be completed. Please try again.</p>}
         {verificationNotice && <p className="auth-success" role="status">{verificationNotice}</p>}
         {isSignup && (verificationEmail || form.email.trim()) && (
           <button className="auth-resend" type="button" onClick={resendConfirmation} disabled={submitting}>
             {submitting ? "Sending..." : "Resend confirmation link"}
           </button>
         )}
+        <button className="auth-google" type="button" onClick={continueWithGoogle} disabled={submitting}>
+          <span className="auth-google__mark" aria-hidden="true">G</span>
+          Continue with Google
+        </button>
+        <div className="auth-divider"><span>or continue with email</span></div>
         <form className="auth-form" onSubmit={submit} noValidate>
           {isSignup && (
             <label htmlFor="auth-displayName">

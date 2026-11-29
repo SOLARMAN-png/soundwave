@@ -4,12 +4,14 @@ import {
   getCsrfToken,
   getCurrentUser,
   getCurrentUserPreferences,
+  completeGoogleOAuth,
   login,
   logout,
   refresh,
   register,
   resendVerification,
   saveCurrentUserPreferences,
+  startGoogleOAuth,
   verifyEmail,
 } from "./auth.controller.js";
 import { requireAuth } from "./auth.middleware.js";
@@ -24,6 +26,8 @@ const loginRegisterRateLimit = rateLimit({
 });
 
 authRouter.post("/register", loginRegisterRateLimit, register);
+authRouter.get("/google", loginRegisterRateLimit, startGoogleOAuth);
+authRouter.get("/google/callback", completeGoogleOAuth);
 authRouter.post("/resend-verification", loginRegisterRateLimit, resendVerification);
 authRouter.post("/verify-email", loginRegisterRateLimit, verifyEmail);
 authRouter.get("/csrf", getCsrfToken);

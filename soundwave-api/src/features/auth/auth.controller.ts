@@ -1,5 +1,9 @@
 import type { RequestHandler } from "express";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 import { z } from "zod";
+import { getPrimaryClientOrigin } from "../../config/client-origin.js";
+import { getGoogleOAuthConfiguration } from "../../config/google-oauth.js";
 import {
   loginSchema,
   onboardingPreferencesSchema,
@@ -8,6 +12,7 @@ import {
   verifyEmailSchema,
 } from "./auth.validation.js";
 import {
+  authenticateGoogleUser,
   authenticateUser,
   createVerificationForPendingUser,
   createTokenPair,
@@ -30,6 +35,13 @@ import {
 import { getAuthConfiguration } from "../../config/auth.js";
 import { sendVerificationEmail } from "../../config/email.js";
 import { createCsrfToken, CSRF_COOKIE_NAME } from "../../middleware/csrf.js";
+
+const GOOGLE_OAUTH_STATE_COOKIE = "soundwave_google_state";
+const GOOGLE_OAUTH_VERIFIER_COOKIE = "soundwave_google_verifier";
+const GOOGLE_OAUTH_TTL_MS = 10 * 60 * 1000;
+const googleJwks = createRemoteJWKSet(
+  new URL("https://www.googleapis.com/oauth2/v3/certs"),
+);
 
 function reportValidationError(
   error: z.ZodError,
@@ -78,6 +90,146 @@ function clearAuthCookies(response: Parameters<RequestHandler>[1]) {
   response.clearCookie(LEGACY_SESSION_COOKIE_NAME, getAuthCookieOptions());
   response.clearCookie(CSRF_COOKIE_NAME, { ...getAuthCookieOptions(), httpOnly: false });
 }
+
+function googleOAuthCookieOptions() {
+  return { ...getAuthCookieOptions(), sameSite: "lax" as const, maxAge: GOOGLE_OAUTH_TTL_MS };
+}
+
+function clearGoogleOAuthCookies(response: Parameters<RequestHandler>[1]) {
+  response.clearCookie(GOOGLE_OAUTH_STATE_COOKIE, getAuthCookieOptions());
+  response.clearCookie(GOOGLE_OAUTH_VERIFIER_COOKIE, getAuthCookieOptions());
+}
+
+function googleOAuthFailureUrl() {
+  return new URL("/signup?google=failed", getPrimaryClientOrigin(
+    process.env.CLIENT_ORIGINS ?? process.env.CLIENT_ORIGIN,
+  )).toString();
+}
+
+function safeEqual(first: string, second: string) {
+  const firstBuffer = Buffer.from(first);
+  const secondBuffer = Buffer.from(second);
+  return firstBuffer.length === secondBuffer.length && timingSafeEqual(firstBuffer, secondBuffer);
+}
+
+export const startGoogleOAuth: RequestHandler = (_request, response) => {
+  const configuration = getGoogleOAuthConfiguration();
+  if (!configuration) {
+    response.status(503).json({ error: "Google sign-up is not configured" });
+    return;
+  }
+
+  const state = randomBytes(32).toString("base64url");
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  response.cookie(GOOGLE_OAUTH_STATE_COOKIE, state, googleOAuthCookieOptions());
+  response.cookie(GOOGLE_OAUTH_VERIFIER_COOKIE, verifier, googleOAuthCookieOptions());
+
+  const authorizationUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  authorizationUrl.search = new URLSearchParams({
+    client_id: configuration.clientId,
+    redirect_uri: configuration.redirectUri,
+    response_type: "code",
+    scope: "openid email profile",
+    state,
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+  }).toString();
+  response.set("Cache-Control", "no-store");
+  response.redirect(302, authorizationUrl.toString());
+};
+
+export const completeGoogleOAuth: RequestHandler = async (request, response) => {
+  const configuration = getGoogleOAuthConfiguration();
+  const state: unknown = request.query.state;
+  const code: unknown = request.query.code;
+  const stateCookie: unknown = request.cookies?.[GOOGLE_OAUTH_STATE_COOKIE];
+  const verifier: unknown = request.cookies?.[GOOGLE_OAUTH_VERIFIER_COOKIE];
+
+  clearGoogleOAuthCookies(response);
+  if (
+    !configuration ||
+    typeof state !== "string" ||
+    typeof stateCookie !== "string" ||
+    !safeEqual(state, stateCookie) ||
+    typeof code !== "string" ||
+    !code ||
+    typeof verifier !== "string"
+  ) {
+    response.redirect(302, googleOAuthFailureUrl());
+    return;
+  }
+
+  try {
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: configuration.clientId,
+        client_secret: configuration.clientSecret,
+        redirect_uri: configuration.redirectUri,
+        grant_type: "authorization_code",
+        code_verifier: verifier,
+      }),
+    });
+    const tokenPayload: unknown = await tokenResponse.json();
+    if (
+      !tokenResponse.ok ||
+      typeof tokenPayload !== "object" ||
+      tokenPayload === null ||
+      !("id_token" in tokenPayload) ||
+      typeof tokenPayload.id_token !== "string"
+    ) {
+      throw new Error("Google authorization code exchange failed");
+    }
+
+    const { payload } = await jwtVerify(tokenPayload.id_token, googleJwks, {
+      algorithms: ["RS256"],
+      issuer: ["https://accounts.google.com", "accounts.google.com"],
+      audience: configuration.clientId,
+    });
+    if (
+      payload.email_verified !== true ||
+      typeof payload.email !== "string" ||
+      typeof payload.sub !== "string"
+    ) {
+      throw new Error("Google profile is missing verified account details");
+    }
+
+    const email = payload.email.trim().toLowerCase();
+    if (!z.string().email().max(254).safeParse(email).success) {
+      throw new Error("Google returned an invalid email address");
+    }
+    const displayName = (typeof payload.name === "string" ? payload.name.trim() : "")
+      .slice(0, 80) || email.split("@")[0] || email;
+    const avatarUrl = typeof payload.picture === "string" &&
+      payload.picture.startsWith("https://")
+      ? payload.picture
+      : undefined;
+    const authentication = await authenticateGoogleUser({
+      email,
+      displayName,
+      ...(avatarUrl ? { avatarUrl } : {}),
+    });
+    if (!authentication) {
+      response.redirect(302, googleOAuthFailureUrl());
+      return;
+    }
+
+    const tokens = await createTokenPair(authentication.userId);
+    setAuthCookies(response, tokens);
+    const destination = authentication.user.onboardingCompleted ? "/home" : "/onboarding";
+    response.redirect(302, new URL(destination, getPrimaryClientOrigin(
+      process.env.CLIENT_ORIGINS ?? process.env.CLIENT_ORIGIN,
+    )).toString());
+  } catch (error: unknown) {
+    console.error("Google OAuth callback failed", {
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
+    response.redirect(302, googleOAuthFailureUrl());
+  }
+};
 
 export const getCsrfToken: RequestHandler = (_request, response) => {
   const csrfToken = createCsrfToken();

@@ -8,6 +8,8 @@ The former `sessions` collection and `soundwave_session` cookie are legacy only.
 
 Set `JWT_ACCESS_SECRET` to a private random value of at least 32 bytes, `JWT_ISSUER` to this API's issuer identifier, and `JWT_AUDIENCE` to the intended client identifier. All three are required; the API refuses to start with missing or invalid values. Generate a local secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and keep it only in the ignored `.env` file. Never commit the secret.
 
+Google sign-up and sign-in use a server-side OAuth authorization-code flow. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` in the API's private `.env`; register the exact redirect URI `https://<api-origin>/api/auth/google/callback` in Google Cloud (use `http://localhost:3000/api/auth/google/callback` locally). The API validates OAuth state, PKCE, Google's token signature and audience, and requires Google's verified-email claim. New Google accounts are marked email-verified immediately and proceed to onboarding without a confirmation email. Existing accounts with the same verified Google email can sign in; disabled accounts cannot.
+
 Access and refresh cookies are always `HttpOnly`, scoped to `/api`, and use `AUTH_COOKIE_SAME_SITE` (`lax`, `strict`, or `none`; default `lax`). `AUTH_COOKIE_SECURE` defaults to enabled in production and disabled otherwise; production requires it to remain enabled, and `SameSite=None` requires `Secure`. Set `AUTH_COOKIE_DOMAIN` only when deployment requires a shared cookie domain. The API enables credentialed CORS only for configured client origins. Production requires `CLIENT_ORIGIN` or `CLIENT_ORIGINS` and excludes localhost/loopback origins; local development origins are trusted only outside production.
 
 Every non-read API request requires the exact configured `Origin`, a signed `soundwave_csrf` cookie, and a matching `X-CSRF-Token` header. Fetch `GET /api/auth/csrf` to initialize the token; the client API wrapper does this automatically and retries once if the token expires. The CSRF cookie is intentionally readable by the client, but its signature is verified by the API. This also protects login, registration, email verification, refresh, logout, and all authenticated mutations. Non-browser callers must send the configured `Origin`, CSRF cookie, and matching header too.
@@ -17,6 +19,8 @@ Every non-read API request requires the exact configured `Origin`, a signed `sou
 | Method | Path | Purpose | Success |
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/register` | Create a pending account and send an email confirmation link | `201` |
+| `GET` | `/api/auth/google` | Begin Google sign-up or sign-in | `302` |
+| `GET` | `/api/auth/google/callback` | Validate Google's response and issue an auth session | `302` |
 | `POST` | `/api/auth/resend-verification` | Send a new confirmation link to a pending account | `202` |
 | `POST` | `/api/auth/verify-email` | Confirm an email and issue the first auth session | `200` |
 | `GET` | `/api/auth/csrf` | Issue a CSRF cookie and request token | `200` |
