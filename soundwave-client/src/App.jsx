@@ -17,6 +17,7 @@ import AuthPage from "./pages/AuthPage";
 import Onboarding from "./pages/Onboarding";
 import VerifyEmail from "./pages/VerifyEmail";
 import Analytics from "./pages/Analytics";
+import Profile from "./pages/Profile";
 import { getPublishedTracks, recordPlayback, updatePlaybackMetrics } from "./api";
 
 const track = { title: "Blinding Lights", artist: "The Weeknd", image: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=85" };
@@ -25,6 +26,8 @@ const pagePaths = {
   Login: "/login",
   Signup: "/signup",
   Home: "/home",
+  Profile: "/profile",
+  Onboarding: "/onboarding",
   Search: "/search",
   Artist: "/artist",
   Player: "/player",
@@ -71,6 +74,10 @@ export default function App() {
   }, []);
 
   const navigate = (page, selected = null) => {
+    if (page === "Onboarding") {
+      routerNavigate("/onboarding?edit=true");
+      return;
+    }
     if (page === "Album" && selected?._id) {
       routerNavigate(`/albums/${encodeURIComponent(selected._id)}`, { state: { item: selected } });
       return;
@@ -338,6 +345,7 @@ export default function App() {
       >
         <Route path="/" element={<Navigate to={pagePaths.Home} replace />} />
         <Route path={pagePaths.Home} element={<Home onNavigate={navigate} onPlay={play} />} />
+        <Route path={pagePaths.Profile} element={<Profile onNavigate={navigate} />} />
         <Route path={pagePaths.Albums} element={<Albums onNavigate={navigate} />} />
         <Route path="/albums/:id" element={<AlbumPage onNavigate={navigate} onPlay={play} />} />
         <Route path={pagePaths.Search} element={<Search onPlay={play} onNavigate={navigate} />} />

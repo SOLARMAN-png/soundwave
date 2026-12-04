@@ -24,6 +24,7 @@ export default function Home({ onNavigate, onPlay }) {
 	const [recentTracks, setRecentTracks] = useState([]);
 	const [historyError, setHistoryError] = useState("");
 	const [displayName, setDisplayName] = useState("there");
+	const [avatarUrl, setAvatarUrl] = useState("");
 	const [greeting, setGreeting] = useState(getTimeGreeting);
 
 	useEffect(() => {
@@ -33,6 +34,7 @@ export default function Home({ onNavigate, onPlay }) {
 				if (active && user?.displayName?.trim()) {
 					setDisplayName(user.displayName.trim().split(/\s+/)[0]);
 				}
+				if (active) setAvatarUrl(user?.avatarUrl || "");
 			})
 			.catch(() => {
 				if (active) setDisplayName("there");
@@ -122,7 +124,7 @@ export default function Home({ onNavigate, onPlay }) {
 
 	return (
 		<div className="page page--home">
-			<header className="home-greeting"><div><p>{greeting}</p><h1>{displayName}</h1></div><button className="avatar-button" aria-label="Profile"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=85" alt="Profile" /></button></header>
+			<header className="home-greeting"><div><p>{greeting}</p><h1>{displayName}</h1></div><button className="avatar-button" aria-label="Profile" onClick={() => onNavigate("Profile")}><img src={avatarUrl || "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=85"} alt="" /></button></header>
 			<SearchBar value={query} onChange={setQuery} onSubmit={() => onNavigate("Search")} />
 			<button className="hero-banner" onClick={() => onPlay(feature)}><img src={feature.image} alt="" /><span className="hero-banner__shade" /><span className="hero-banner__copy"><strong>Chill Vibes</strong><small>Relax · Unwind · Reconnect</small></span><span className="hero-banner__play"><Play size={19} fill="currentColor" /></span></button>
 			{tracks.length > 0 && <section className="section-block"><SectionHeader title="Just added" onAction={() => onNavigate("Search")} /><div className="published-tracks">{tracks.map((item) => <TrackRow key={item._id} track={item} onPlay={onPlay} />)}</div></section>}

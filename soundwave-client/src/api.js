@@ -104,6 +104,20 @@ export function getCurrentUser() {
   return apiRequest("/api/auth/me");
 }
 
+export function updateCurrentUser(profile) {
+  return apiRequest("/api/auth/me", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(profile),
+  });
+}
+
+export function uploadProfilePhoto(file) {
+  const body = new FormData();
+  body.append("avatar", file);
+  return apiRequest("/api/auth/me/avatar", { method: "POST", body });
+}
+
 export function resendVerificationEmail(email) {
   return apiRequest("/api/auth/resend-verification", {
     method: "POST",

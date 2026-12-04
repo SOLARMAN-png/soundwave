@@ -33,7 +33,7 @@ export function createUploadSignature(resourceType: MediaResource) {
   };
 }
 
-export async function uploadImage(buffer: Buffer) {
+export async function uploadImage(buffer: Buffer, folder = "soundwave/covers") {
   const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
   cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret });
 
@@ -42,7 +42,7 @@ export async function uploadImage(buffer: Buffer) {
       .upload_stream(
         {
           resource_type: "image",
-          folder: "soundwave/covers",
+          folder,
           public_id: randomUUID(),
           overwrite: false,
         },

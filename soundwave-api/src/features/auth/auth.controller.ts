@@ -7,6 +7,7 @@ import { getGoogleOAuthConfiguration } from "../../config/google-oauth.js";
 import {
   loginSchema,
   onboardingPreferencesSchema,
+  profileUpdateSchema,
   registerSchema,
   resendVerificationSchema,
   verifyEmailSchema,
@@ -23,6 +24,8 @@ import {
   rotateRefreshToken,
   registerUserForEmailVerification,
   saveOnboardingPreferences,
+  updateUserAvatar,
+  updateUserProfile,
   verifyEmailAddress,
 } from "./auth.service.js";
 import {
@@ -35,6 +38,7 @@ import {
 import { getAuthConfiguration } from "../../config/auth.js";
 import { sendVerificationEmail } from "../../config/email.js";
 import { createCsrfToken, CSRF_COOKIE_NAME } from "../../middleware/csrf.js";
+import { uploadImage } from "../../config/cloudinary.js";
 
 const GOOGLE_OAUTH_STATE_COOKIE = "soundwave_google_state";
 const GOOGLE_OAUTH_VERIFIER_COOKIE = "soundwave_google_verifier";
@@ -376,6 +380,57 @@ export const logout: RequestHandler = async (request, response) => {
 
 export const getCurrentUser: RequestHandler = (request, response) => {
   response.status(200).json({ data: request.authenticatedUser });
+};
+
+export const updateCurrentUser: RequestHandler = async (request, response) => {
+  const parsed = profileUpdateSchema.safeParse(request.body);
+  if (!parsed.success) {
+    reportValidationError(parsed.error, response);
+    return;
+  }
+
+  const userId = request.authenticatedUser?.id;
+  if (!userId) {
+    response.status(401).json({ error: "Authentication required" });
+    return;
+  }
+
+  try {
+    const user = await updateUserProfile(userId, parsed.data);
+    if (!user) {
+      response.status(404).json({ error: "Active user not found" });
+      return;
+    }
+    response.status(200).json({ data: user });
+  } catch (error: unknown) {
+    if (isDuplicateKeyError(error)) {
+      response.status(409).json({ error: "Username is already in use" });
+      return;
+    }
+    throw error;
+  }
+};
+
+export const uploadCurrentUserAvatar: RequestHandler = async (request, response) => {
+  if (!request.file) {
+    response.status(400).json({ error: "Choose an image file" });
+    return;
+  }
+
+  const userId = request.authenticatedUser?.id;
+  if (!userId) {
+    response.status(401).json({ error: "Authentication required" });
+    return;
+  }
+
+  const avatarUrl = await uploadImage(request.file.buffer, "soundwave/avatars");
+  const user = await updateUserAvatar(userId, avatarUrl);
+  if (!user) {
+    response.status(404).json({ error: "Active user not found" });
+    return;
+  }
+
+  response.status(201).json({ data: user });
 };
 
 export const getCurrentUserPreferences: RequestHandler = async (request, response) => {

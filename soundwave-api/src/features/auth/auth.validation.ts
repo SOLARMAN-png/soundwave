@@ -63,3 +63,21 @@ export const onboardingPreferencesSchema = z
   .refine((preferences) => preferences.genres.length + preferences.artistIds.length > 0, {
     message: "Choose at least one genre or artist",
   });
+
+export const profileUpdateSchema = z
+  .object({
+    displayName: z.string().trim().min(1).max(80).optional(),
+    username: z.string()
+      .trim()
+      .max(30)
+      .refine(
+        (username) => !username || (username.length >= 3 && /^[a-zA-Z0-9_]+$/.test(username)),
+        "Username must be 3 to 30 characters and contain only letters, numbers, or underscores",
+      )
+      .transform((username) => username.toLowerCase())
+      .optional(),
+  })
+  .strict()
+  .refine((profile) => profile.displayName !== undefined || profile.username !== undefined, {
+    message: "Provide at least one profile field to update",
+  });

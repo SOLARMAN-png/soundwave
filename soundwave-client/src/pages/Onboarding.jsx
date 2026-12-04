@@ -14,6 +14,7 @@ function firstName(displayName) {
 export default function Onboarding() {
   const location = useLocation();
   const navigate = useNavigate();
+  const editingPreferences = new URLSearchParams(location.search).get("edit") === "true";
   const [genres, setGenres] = useState([]);
   const [initialArtists, setInitialArtists] = useState([]);
   const [artists, setArtists] = useState([]);
@@ -37,7 +38,7 @@ export default function Onboarding() {
           apiRequest("/api/auth/onboarding"),
         ]);
         if (!active) return;
-        if (saved.onboardingCompleted) {
+        if (saved.onboardingCompleted && !editingPreferences) {
           navigate("/home", { replace: true });
           return;
         }
@@ -64,7 +65,7 @@ export default function Onboarding() {
     return () => {
       active = false;
     };
-  }, [location, navigate]);
+  }, [editingPreferences, location, navigate]);
 
   useEffect(() => {
     const query = artistQuery.trim();
@@ -129,7 +130,7 @@ export default function Onboarding() {
       if (!saved.onboardingCompleted) {
         throw new Error("Your choices were saved, but onboarding is not complete yet. Please try again.");
       }
-      navigate("/home", { replace: true });
+      navigate(editingPreferences ? "/profile" : "/home", { replace: true });
     } catch (requestError) {
       setError(requestError.message || "Your choices could not be saved.");
     } finally {
@@ -140,13 +141,15 @@ export default function Onboarding() {
   return (
     <main className="onboarding-screen">
       <header className="onboarding-topbar">
-        <span className="auth-wordmark"><AudioLines size={19} /> SoundWave</span>
-        <span className="onboarding-step">FIRST LISTEN</span>
+        {editingPreferences
+          ? <button className="onboarding-back" type="button" onClick={() => navigate("/profile")}>Back to profile</button>
+          : <span className="auth-wordmark"><AudioLines size={19} /> SoundWave</span>}
+        <span className="onboarding-step">{editingPreferences ? "YOUR TASTE" : "FIRST LISTEN"}</span>
       </header>
       <section className="onboarding-heading">
-        <p className="auth-kicker">A LITTLE ABOUT YOU</p>
-        <h1>What sounds like you{name ? `, ${name}` : ""}?</h1>
-        <p>Choose genres and artists for your first mix.</p>
+        <p className="auth-kicker">{editingPreferences ? "MUSIC PREFERENCES" : "A LITTLE ABOUT YOU"}</p>
+        <h1>{editingPreferences ? "Tune your recommendations" : `What sounds like you${name ? `, ${name}` : ""}?`}</h1>
+        <p>{editingPreferences ? "Update the genres and artists used to personalize your mixes." : "Choose genres and artists for your first mix."}</p>
       </section>
 
       {loading ? (
@@ -212,7 +215,7 @@ export default function Onboarding() {
 
           {error && <p className="onboarding-error" role="alert">{error}</p>}
           <Button type="submit" className="onboarding-submit" disabled={saving || (!selectedGenres.length && !selectedArtistIds.length)}>
-            {saving ? "Saving your mix..." : "Build my starting mix"}
+            {saving ? "Saving..." : editingPreferences ? "Save preferences" : "Build my starting mix"}
             {!saving && <Check size={17} />}
           </Button>
         </form>

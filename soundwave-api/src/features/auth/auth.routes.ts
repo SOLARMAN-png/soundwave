@@ -4,6 +4,8 @@ import {
   getCsrfToken,
   getCurrentUser,
   getCurrentUserPreferences,
+  updateCurrentUser,
+  uploadCurrentUserAvatar,
   completeGoogleOAuth,
   login,
   logout,
@@ -15,6 +17,7 @@ import {
   verifyEmail,
 } from "./auth.controller.js";
 import { requireAuth } from "./auth.middleware.js";
+import { profilePhotoUpload } from "../playlists/playlist.upload.js";
 
 const authRouter = Router();
 const loginRegisterRateLimit = rateLimit({
@@ -37,5 +40,7 @@ authRouter.post("/logout", logout);
 authRouter.get("/onboarding", requireAuth, getCurrentUserPreferences);
 authRouter.put("/onboarding", requireAuth, saveCurrentUserPreferences);
 authRouter.get("/me", requireAuth, getCurrentUser);
+authRouter.patch("/me", requireAuth, updateCurrentUser);
+authRouter.post("/me/avatar", requireAuth, profilePhotoUpload, uploadCurrentUserAvatar);
 
 export default authRouter;

@@ -12,6 +12,7 @@ import {
 } from "../../models/index.js";
 import type { z } from "zod";
 import type { onboardingPreferencesSchema } from "./auth.validation.js";
+import type { profileUpdateSchema } from "./auth.validation.js";
 
 const BCRYPT_ROUNDS = 12;
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -318,6 +319,48 @@ export async function getOnboardingPreferences(userId: string) {
       updatedAt: user.preferences?.updatedAt ?? null,
     },
   };
+}
+
+export async function updateUserProfile(
+  userId: string,
+  changes: z.infer<typeof profileUpdateSchema>,
+) {
+  const update: {
+    $set?: { displayName?: string; username?: string };
+    $unset?: { username: 1 };
+  } = {};
+
+  if (changes.displayName !== undefined || changes.username) {
+    update.$set = {
+      ...(changes.displayName !== undefined ? { displayName: changes.displayName } : {}),
+      ...(changes.username ? { username: changes.username } : {}),
+    };
+  }
+  if (changes.username === "") update.$unset = { username: 1 };
+
+  const user = await UserModel.findOneAndUpdate(
+    { _id: userId, status: "active" },
+    update,
+    { returnDocument: "after", runValidators: true },
+  )
+    .select("_id email displayName username avatarUrl onboardingCompleted")
+    .lean()
+    .exec();
+
+  return user ? toPublicUser(user) : null;
+}
+
+export async function updateUserAvatar(userId: string, avatarUrl: string) {
+  const user = await UserModel.findOneAndUpdate(
+    { _id: userId, status: "active" },
+    { $set: { avatarUrl } },
+    { returnDocument: "after" },
+  )
+    .select("_id email displayName username avatarUrl onboardingCompleted")
+    .lean()
+    .exec();
+
+  return user ? toPublicUser(user) : null;
 }
 
 export async function authenticateUser(email: string, password: string) {
